@@ -1,11 +1,14 @@
 #!/bin/bash
+
 #SBATCH --ntasks=1
-#SBATCH --gpus-per-node=a100_3g.20gb:1
-#SBATCH --mem=8G
+#SBATCH --gpus-per-node=l40s
+#SBATCH --mem=16G
 #SBATCH --cpus-per-task=3
+#SBATCH --mail-user=jleng1@ualberta.ca
+#SBATCH --mail-type=END,FAIL
 
 # Example usage:
-# sbatch --time=01:00:00 --array=1-10:2 --export=path="$(pwd)" job_scripts/multijob.sh 2 antmaze-large-play-v0 Ant_maze_hardest-maze_noisy_multistart_True_multigoal_False_sparse.hdf5 antmaze_config.py 100000
+# sbatch --time=04:00:00 --array=1-10:2 --export=path="$(pwd)" job_scripts/multijob.sh 2 antmaze-large-play-v0 Ant_maze_hardest-maze_noisy_multistart_True_multigoal_False_sparse.hdf5 antmaze_config.py 1000000
 # Note that you MUST pass consistent datasets and environment names, and the number
 # (step size) after the script name must match the array step size.
 # Run this from the root repository folder.
@@ -46,7 +49,7 @@ tar -xvf venv310.tar
 source .venv/bin/activate
 
 # Create results directory
-RESULTS_DIR=$path/results/IQL/${ENV_NAME}_${DATASET_NAME%.*}/
+RESULTS_DIR=$path/Q_val_results/IQL/${ENV_NAME}_${DATASET_NAME%.*}/
 mkdir -p $RESULTS_DIR
 
 # Training loop for multiple seeds
@@ -54,5 +57,6 @@ for ((i=0; i<STEP_SIZE; i++)); do
     SEED=$((SLURM_ARRAY_TASK_ID + i))
     python $path/train_offline.py --env_name=$ENV_NAME --config=$path/configs/${CONFIG_NAME} --eval_episodes=100 --eval_interval=${EVAL_INTERVAL} --seed=$SEED
 
-    cp ./tmp/IQL_${SEED}.txt $RESULTS_DIR
+    RESULT_FILE=$RESULTS_DIR/${CONFIG_NAME}_seed${SEED}-env=${ENV_NAME}.txt
+    cp ./tmp/IQL_${SEED}.txt $RESULT_FILE
 done

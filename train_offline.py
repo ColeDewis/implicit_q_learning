@@ -11,10 +11,12 @@ from tensorboardX import SummaryWriter
 
 import wrappers
 from dataset_utils import D4RLDataset, split_into_trajectories
-from evaluation import evaluate
+from evaluation import evaluate, eval_q_vals
 from learner import Learner
 from DDQN_learner import DDQNLearner
 import jax
+import sys
+
 
 FLAGS = flags.FLAGS
 
@@ -129,6 +131,10 @@ def main(_):
 
     env, dataset = make_env_and_dataset(FLAGS.env_name, FLAGS.seed)
 
+    # print(len(dataset))
+    # print(dataset.size)
+    # print(dataset.actions[:10])
+
     kwargs = dict(FLAGS.config)
     print(FLAGS.overrides)
     apply_overrides(kwargs, FLAGS.overrides)
@@ -178,12 +184,13 @@ def main(_):
         if i % FLAGS.eval_interval == 0:
             if not FLAGS.dummy:
                 eval_stats = evaluate(agent, env, FLAGS.eval_episodes)
+                q_values = eval_q_vals(agent, dataset)
 
                 # for k, v in eval_stats.items():
                 #     summary_writer.add_scalar(f"evaluation/average_{k}s", v, i)
                 # summary_writer.flush()
-
-                eval_returns.append((i, eval_stats["return"], str(eval_stats["mean_q_vals"]).replace("\n", "")))
+                np.set_printoptions(threshold=sys.maxsize)
+                eval_returns.append((i, eval_stats["return"], str(q_values).replace("\n", "")))
             np.savetxt(
                 os.path.join(FLAGS.save_dir, save_file_name),
                 np.array(eval_returns, dtype=object),

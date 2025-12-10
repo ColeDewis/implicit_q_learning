@@ -29,19 +29,9 @@ def evaluate(agent: nn.Module, env: gym.Env,
         for k in stats.keys():
             stats[k].append(info['episode'][k])
 
-        # all_q_values.append(np.min(jax.lax.stop_gradient(agent.critic)(jnp.array(acts), jnp.array(obs)), axis=0))
+        all_q_values.append(np.min(jax.lax.stop_gradient(agent.critic)(jnp.array(acts), jnp.array(obs)), axis=0))
 
-    
-    # steps = np.linspace(0, len(mean_q_values), len(mean_q_values))
-    # plt.plot(steps, mean_q_values)
 
-    # # Add labels and a title (optional)
-    # plt.xlabel("X-axis Label")
-    # plt.ylabel("Y-axis Label")
-    # plt.title("Simple Line Plot")
-
-    # # Display the plot
-    # plt.show()
 
     for k, v in stats.items():
         stats[k] = np.mean(v)
@@ -50,3 +40,11 @@ def evaluate(agent: nn.Module, env: gym.Env,
     stats["mean_q_vals"] = mean_q_values
 
     return stats
+
+def eval_q_vals(agent, dataset):
+    num_samples = int(dataset.size * 0.2)
+
+    q_values = np.min(jax.lax.stop_gradient(agent.critic)(jnp.array(dataset.actions[:num_samples]), jnp.array(dataset.observations[:num_samples])), axis=0)
+
+    return q_values
+

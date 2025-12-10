@@ -4,11 +4,11 @@ import json
 import re
 
 
-with open("tmp/IQL_42.txt", "r") as f:
+with open("tmp/IQL_0.txt", "r") as f:
     lines = f.readlines()
 
 # print(lines[0])
-ret, qs = lines[0].split("[")
+ret, qs = lines[-1].split("[")
 
 print(f"step: {ret.split(' ')[0]}")
 print(f"return: {ret.split(' ')[1]}")
