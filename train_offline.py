@@ -179,15 +179,15 @@ def main(_):
             if not FLAGS.dummy:
                 eval_stats = evaluate(agent, env, FLAGS.eval_episodes)
 
-                for k, v in eval_stats.items():
-                    summary_writer.add_scalar(f"evaluation/average_{k}s", v, i)
-                summary_writer.flush()
+                # for k, v in eval_stats.items():
+                #     summary_writer.add_scalar(f"evaluation/average_{k}s", v, i)
+                # summary_writer.flush()
 
-                eval_returns.append((i, eval_stats["return"]))
+                eval_returns.append((i, eval_stats["return"], str(eval_stats["mean_q_vals"]).replace("\n", "")))
             np.savetxt(
                 os.path.join(FLAGS.save_dir, save_file_name),
-                eval_returns,
-                fmt=["%d", "%.1f"],
+                np.array(eval_returns, dtype=object),
+                fmt=["%d", "%.1f", "%s"],
             )
 
 
