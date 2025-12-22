@@ -50,7 +50,7 @@ cd $SLURM_TMPDIR
 
 OVERRIDE="actor_lr=0.0003,critic_lr=0.0003,value_lr=0.0003,temperature=5,tau=0.0075,expectile=0.9" # IQL
 # OVERRIDE="" # CEM
-# OVERRIDE="actor_lr=0.0003,critic_lr=0.0003,value_lr=0.0003,temperature=5,tau=0.0025" # AM
+# OVERRIDE="actor_lr=0.0003,critic_lr=0.0003,value_lr=0.0003,temperature=5,tau=0.0025" # AC
 
 
 # Extract virtual environment and activate it
